@@ -2,7 +2,7 @@
 
 A comprehensive, role-based management platform designed for Sunday Schools. This application streamlines member management, attendance tracking, financial records, and academic progress monitoring.
 
-## 🚀 Features
+##  Features
 
 - **Role-Based Access Control (RBAC):** Dedicated dashboards for Super Admin, Members Affairs, Finance, Education, and Members.
 - **Member Management:** Comprehensive profiles for members including contact details and department affiliation.
@@ -12,7 +12,7 @@ A comprehensive, role-based management platform designed for Sunday Schools. Thi
 - **Multilingual Support:** Full support for both **English** and **Amharic** languages.
 - **Modern UI:** Built with Radix UI and Tailwind CSS for a premium, responsive experience.
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **Framework:** [Next.js 14 (App Router)](https://nextjs.org/)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
@@ -22,7 +22,7 @@ A comprehensive, role-based management platform designed for Sunday Schools. Thi
 - **Components:** [Radix UI](https://www.radix-ui.com/) / Shadcn
 - **Icons:** [Lucide React](https://lucide.dev/)
 
-## 📦 Getting Started
+##   Getting Started
 
 ### Prerequisites
 
@@ -62,7 +62,7 @@ A comprehensive, role-based management platform designed for Sunday Schools. Thi
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## 📁 Project Structure
+##  Project Structure
 
 - `app/`: Next.js App Router pages and API routes.
 - `components/`: Reusable UI components.
@@ -72,6 +72,6 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 - `public/`: Static assets.
 - `types/`: TypeScript definitions.
 
-## 📄 License
+##  License
 
 This project is private and for internal use.
