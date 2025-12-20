@@ -25,7 +25,7 @@ export default function ParentDashboard() {
       },
       overview: {
         childName: "Meron Tadesse",
-        class: "Grade 5 - Sunday School",
+        class: "Sunday School",
         teacher: "Teacher Almaz",
         nextClass: "Next Class: Sunday, 9:00 AM",
         stats: {
@@ -129,7 +129,7 @@ export default function ParentDashboard() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navigation currentLang={currentLang} onLanguageChange={setCurrentLang} />
+      <Navigation />
 
       <main className="flex-1 py-8">
         <div className="max-w-7xl mx-auto px-4">

@@ -1,0 +1,85 @@
+"use client"
+
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
+import { LayoutDashboard, Wallet, CreditCard, AlertCircle, LogOut } from "lucide-react"
+import { signOut } from "next-auth/react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+export default function FinanceLayout({ children }: { children: React.ReactNode }) {
+    const pathname = usePathname()
+
+    const items = [
+        {
+            title: "Overview",
+            url: "/dashboard/finance",
+            icon: LayoutDashboard,
+        },
+        {
+            title: "Record Payment",
+            url: "/dashboard/finance/payments",
+            icon: CreditCard,
+        },
+        {
+            title: "Transactions",
+            url: "/dashboard/finance/transactions",
+            icon: Wallet,
+        },
+        {
+            title: "Defaulters",
+            url: "/dashboard/finance/defaulters",
+            icon: AlertCircle,
+        },
+    ]
+
+    return (
+        <SidebarProvider>
+            <div className="flex h-screen w-full">
+                <Sidebar>
+                    <SidebarHeader>
+                        <div className="flex items-center gap-2 px-4 py-2">
+                            <Wallet className="h-6 w-6 text-primary" />
+                            <span className="font-bold">Finance Dept</span>
+                        </div>
+                    </SidebarHeader>
+                    <SidebarContent>
+                        <SidebarGroup>
+                            <SidebarGroupLabel>Menu</SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <SidebarMenu>
+                                    {items.map((item) => (
+                                        <SidebarMenuItem key={item.title}>
+                                            <SidebarMenuButton asChild isActive={pathname.startsWith(item.url) && item.url !== '/dashboard/finance' ? true : pathname === item.url}>
+                                                <Link href={item.url}>
+                                                    <item.icon />
+                                                    <span>{item.title}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    ))}
+                                </SidebarMenu>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+                    </SidebarContent>
+                    <SidebarFooter>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton onClick={() => signOut({ callbackUrl: "/login" })}>
+                                    <LogOut />
+                                    <span>Sign Out</span>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarFooter>
+                </Sidebar>
+                <main className="flex-1 overflow-auto bg-gray-50">
+                    <div className="p-4 flex items-center gap-4 border-b bg-white">
+                        <SidebarTrigger />
+                        <h1 className="font-semibold">Finance & Accounting</h1>
+                    </div>
+                    {children}
+                </main>
+            </div>
+        </SidebarProvider>
+    )
+}

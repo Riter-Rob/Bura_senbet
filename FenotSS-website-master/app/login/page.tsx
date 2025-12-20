@@ -15,14 +15,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Eye, EyeOff, LogIn, User, GraduationCap, Shield, Users, AlertCircle, CheckCircle } from "lucide-react"
-
-type UserRole = "parent" | "teacher" | "admin"
+import { signIn } from "next-auth/react"
+import { Eye, EyeOff, LogIn, User, AlertCircle, CheckCircle } from "lucide-react"
 
 interface LoginForm {
   email: string
   password: string
-  role: UserRole
   rememberMe: boolean
 }
 
@@ -35,7 +33,6 @@ export default function LoginPage() {
   const [formData, setFormData] = useState<LoginForm>({
     email: "",
     password: "",
-    role: "parent",
     rememberMe: false,
   })
 
@@ -59,14 +56,18 @@ export default function LoginPage() {
         createAccount: "Contact us to create one",
       },
       roles: {
-        parent: "Parent/Student Portal",
-        teacher: "Teacher Portal",
-        admin: "Administrator Portal",
+        MEMBER: "Member Portal",
+        EDUCATION: "Education Portal",
+        FINANCE: "Finance Portal",
+        MEMBERS_AFFAIRS: "Members Affairs Portal",
+        SUPER_ADMIN: "Administrator Portal",
       },
       roleDescriptions: {
-        parent: "View attendance, resources, and payments",
-        teacher: "Manage lesson plans and student rosters",
-        admin: "Full system administration access",
+        MEMBER: "Access personal records and resources",
+        EDUCATION: "Manage academic records and classes",
+        FINANCE: "Manage transactions and financial records",
+        MEMBERS_AFFAIRS: "Manage attendance and member services",
+        SUPER_ADMIN: "Full system administration access",
       },
       socialLogin: {
         title: "Or continue with",
@@ -109,14 +110,18 @@ export default function LoginPage() {
         createAccount: "አንድ ለመፍጠር ያግኙን",
       },
       roles: {
-        parent: "የወላጅ/ተማሪ ፖርታል",
-        teacher: "የመምህር ፖርታል",
-        admin: "የአስተዳዳሪ ፖርታል",
+        MEMBER: "የወላጅ/ተማሪ ፖርታል",
+        EDUCATION: "የትምህርት ክፍል",
+        FINANCE: "የፋይናንስ ክፍል",
+        MEMBERS_AFFAIRS: "የአባላት ጉዳይ",
+        SUPER_ADMIN: "የአስተዳዳሪ ፖርታል",
       },
       roleDescriptions: {
-        parent: "ተገኝነት፣ ሀብቶች እና ክፍያዎች ይመልከቱ",
-        teacher: "የትምህርት እቅዶች እና የተማሪ ዝርዝሮች ያስተዳድሩ",
-        admin: "ሙሉ የስርዓት አስተዳደር መዳረሻ",
+        MEMBER: "መረጃዎችን እና መርጃዎችን ይመልከቱ",
+        EDUCATION: "የትምህርት መዝገቦችን ያስተዳድሩ",
+        FINANCE: "የፋይናንስ መዝገቦችን ያስተዳድሩ",
+        MEMBERS_AFFAIRS: "ተገኝነትን እና የአባላት አገልግሎቶችን ያስተዳድሩ",
+        SUPER_ADMIN: "ሙሉ የስርዓት አስተዳደር መዳረሻ",
       },
       socialLogin: {
         title: "ወይም ይቀጥሉ በ",
@@ -144,11 +149,7 @@ export default function LoginPage() {
 
   const currentContent = content[currentLang]
 
-  const roleIcons = {
-    parent: Users,
-    teacher: GraduationCap,
-    admin: Shield,
-  }
+
 
   const handleInputChange = (field: keyof LoginForm, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -160,23 +161,22 @@ export default function LoginPage() {
     setLoginStatus("idle")
 
     try {
-      // Simulate login process
-      await new Promise((resolve) => setTimeout(resolve, 2000))
+      const result = await signIn("credentials", {
+        redirect: false,
+        email: formData.email,
+        password: formData.password,
+      })
 
-      // Simulate different outcomes for demo
-      const random = Math.random()
-      if (random > 0.8) {
+      if (result?.error) {
         setLoginStatus("error")
+        setIsLoading(false)
       } else {
         setLoginStatus("success")
-        // In a real app, redirect to appropriate dashboard based on role
-        setTimeout(() => {
-          window.location.href = `/dashboard/${formData.role}`
-        }, 1500)
+        // Redirect to dashboard router, which will handle role-based routing
+        window.location.href = "/dashboard"
       }
     } catch (error) {
       setLoginStatus("error")
-    } finally {
       setIsLoading(false)
     }
   }
@@ -207,7 +207,7 @@ export default function LoginPage() {
   if (showForgotPassword) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Navigation currentLang={currentLang} onLanguageChange={setCurrentLang} />
+        <Navigation />
 
         <main className="flex-1 flex items-center justify-center py-12 px-4">
           <Card className="w-full max-w-md">
@@ -258,14 +258,14 @@ export default function LoginPage() {
           </Card>
         </main>
 
-        <Footer currentLang={currentLang} />
+        <Footer />
       </div>
     )
   }
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navigation currentLang={currentLang} onLanguageChange={setCurrentLang} />
+      <Navigation />
 
       <main className="flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[calc(100vh-200px)]">
@@ -295,34 +295,6 @@ export default function LoginPage() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleLogin} className="space-y-6">
-                  {/* Role Selection */}
-                  <div className="space-y-2">
-                    <Label htmlFor="role">{currentContent.form.role}</Label>
-                    <Select value={formData.role} onValueChange={(value: UserRole) => handleInputChange("role", value)}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(currentContent.roles).map(([key, label]) => {
-                          const IconComponent = roleIcons[key as UserRole]
-                          return (
-                            <SelectItem key={key} value={key}>
-                              <div className="flex items-center gap-2">
-                                <IconComponent className="h-4 w-4" />
-                                <div>
-                                  <div className="font-medium">{label}</div>
-                                  <div className="text-xs text-muted-foreground">
-                                    {currentContent.roleDescriptions[key as UserRole]}
-                                  </div>
-                                </div>
-                              </div>
-                            </SelectItem>
-                          )
-                        })}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
                   {/* Email */}
                   <div className="space-y-2">
                     <Label htmlFor="email">{currentContent.form.email}</Label>
@@ -467,7 +439,7 @@ export default function LoginPage() {
         </div>
       </main>
 
-      <Footer currentLang={currentLang} />
+      <Footer />
     </div>
   )
 }
