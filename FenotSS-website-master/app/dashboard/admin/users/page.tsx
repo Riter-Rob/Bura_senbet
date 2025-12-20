@@ -28,7 +28,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { Plus, UserPlus } from "lucide-react"
+import { Plus, UserPlus, FileSpreadsheet, FileJson } from "lucide-react"
+import { exportToCSV, exportToPDF } from "@/lib/export-utils"
 import { useToast } from "@/components/ui/use-toast" // Assuming use-toast exists, if not I'll just alert or console.log. Checking... I'll check first or just duplicate simple logic. I'll stick to alert for simplicity if uncertain, but usually it's hooks/use-toast.
 // Actually, I'll use standard alert for now to be safe, or just minimal UI feedback.
 
@@ -96,6 +97,26 @@ export default function UserManagementPage() {
         }
     }
 
+    const handleExportCSV = () => {
+        const exportData = users.map(u => ({
+            Name: u.profile ? `${u.profile.firstName} ${u.profile.lastName}` : 'N/A',
+            Email: u.email,
+            Role: u.role,
+            Department: u.profile?.department || 'N/A'
+        }))
+        exportToCSV(exportData, "users-report")
+    }
+
+    const handleExportPDF = () => {
+        const exportData = users.map(u => ({
+            Name: u.profile ? `${u.profile.firstName} ${u.profile.lastName}` : 'N/A',
+            Email: u.email,
+            Role: u.role,
+            Department: u.profile?.department || 'N/A'
+        }))
+        exportToPDF(exportData, "User Management Report", "users-report")
+    }
+
     return (
         <div className="p-8 space-y-8">
             <div className="flex items-center justify-between">
@@ -103,125 +124,132 @@ export default function UserManagementPage() {
                     <h2 className="text-3xl font-bold tracking-tight">User Management</h2>
                     <p className="text-muted-foreground">Manage system access and roles.</p>
                 </div>
-                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                    <DialogTrigger asChild>
-                        <Button>
-                            <UserPlus className="mr-2 h-4 w-4" /> Add User
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Add New User</DialogTitle>
-                            <DialogDescription>
-                                Create a new account with specific role access.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <form onSubmit={handleCreateUser} className="space-y-4 py-4">
-                            <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" onClick={handleExportCSV}>
+                        <FileSpreadsheet className="mr-2 h-4 w-4" /> CSV
+                    </Button>
+                    <Button variant="outline" onClick={handleExportPDF}>
+                        <FileJson className="mr-2 h-4 w-4" /> PDF
+                    </Button>
+                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <UserPlus className="mr-2 h-4 w-4" /> Add User
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Add New User</DialogTitle>
+                                <DialogDescription>
+                                    Create a new account with specific role access.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <form onSubmit={handleCreateUser} className="space-y-4 py-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="firstName">First Name</Label>
+                                        <Input
+                                            id="firstName"
+                                            value={newUser.firstName}
+                                            onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="lastName">Last Name</Label>
+                                        <Input
+                                            id="lastName"
+                                            value={newUser.lastName}
+                                            onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
+                                            required
+                                        />
+                                    </div>
+                                </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="firstName">First Name</Label>
+                                    <Label htmlFor="email">Email</Label>
                                     <Input
-                                        id="firstName"
-                                        value={newUser.firstName}
-                                        onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })}
+                                        id="email"
+                                        type="email"
+                                        value={newUser.email}
+                                        onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
                                         required
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="lastName">Last Name</Label>
+                                    <Label htmlFor="password">Password</Label>
                                     <Input
-                                        id="lastName"
-                                        value={newUser.lastName}
-                                        onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
+                                        id="password"
+                                        type="password"
+                                        value={newUser.password}
+                                        onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
                                         required
+                                        minLength={6}
                                     />
                                 </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="email">Email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    value={newUser.email}
-                                    onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="password">Password</Label>
-                                <Input
-                                    id="password"
-                                    type="password"
-                                    value={newUser.password}
-                                    onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                                    required
-                                    minLength={6}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="role">Role</Label>
-                                <Select
-                                    value={newUser.role}
-                                    onValueChange={(val) => setNewUser({ ...newUser, role: val })}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select role" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
-                                        <SelectItem value="FINANCE">Finance</SelectItem>
-                                        <SelectItem value="EDUCATION">Education</SelectItem>
-                                        <SelectItem value="MEMBERS_AFFAIRS">Members Affairs</SelectItem>
-                                        <SelectItem value="MEMBER">Member</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <DialogFooter>
-                                <Button type="submit">Create User</Button>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
-            </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="role">Role</Label>
+                                    <Select
+                                        value={newUser.role}
+                                        onValueChange={(val) => setNewUser({ ...newUser, role: val })}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select role" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
+                                            <SelectItem value="FINANCE">Finance</SelectItem>
+                                            <SelectItem value="EDUCATION">Education</SelectItem>
+                                            <SelectItem value="MEMBERS_AFFAIRS">Members Affairs</SelectItem>
+                                            <SelectItem value="MEMBER">Member</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <DialogFooter>
+                                    <Button type="submit">Create User</Button>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+                </div>
 
-            <div className="border rounded-lg">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Email</TableHead>
-                            <TableHead>Role</TableHead>
-                            <TableHead>Department</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {loading ? (
+                <div className="border rounded-lg">
+                    <Table>
+                        <TableHeader>
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center py-8">Loading users...</TableCell>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Email</TableHead>
+                                <TableHead>Role</TableHead>
+                                <TableHead>Department</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
-                        ) : users.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5} className="text-center py-8">No users found.</TableCell>
-                            </TableRow>
-                        ) : (
-                            users.map((user) => (
-                                <TableRow key={user.id}>
-                                    <TableCell className="font-medium">
-                                        {user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : 'N/A'}
-                                    </TableCell>
-                                    <TableCell>{user.email}</TableCell>
-                                    <TableCell>{user.role}</TableCell>
-                                    <TableCell>{user.profile?.department || '-'}</TableCell>
-                                    <TableCell className="text-right">
-                                        <Button variant="ghost" size="sm">Edit</Button>
-                                    </TableCell>
+                        </TableHeader>
+                        <TableBody>
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center py-8">Loading users...</TableCell>
                                 </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
+                            ) : users.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center py-8">No users found.</TableCell>
+                                </TableRow>
+                            ) : (
+                                users.map((user) => (
+                                    <TableRow key={user.id}>
+                                        <TableCell className="font-medium">
+                                            {user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : 'N/A'}
+                                        </TableCell>
+                                        <TableCell>{user.email}</TableCell>
+                                        <TableCell>{user.role}</TableCell>
+                                        <TableCell>{user.profile?.department || '-'}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="sm">Edit</Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
             </div>
-        </div>
-    )
+            )
 }

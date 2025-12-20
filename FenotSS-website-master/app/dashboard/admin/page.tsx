@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, DollarSign, CalendarCheck } from "lucide-react"
+import { Overview } from "@/components/dashboard/overview"
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +27,9 @@ export default async function AdminDashboard() {
     const monthlyRevenue = revenueResult._sum.amount ? Number(revenueResult._sum.amount) : 0
 
     // Count active members (present in last 30 days)
-    const thirtyDaysAgo = new Date(now.setDate(now.getDate() - 30))
+    const thirtyDaysAgo = new Date()
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+
     const recentAttendance = await prisma.attendance.groupBy({
         by: ['memberId'],
         where: {
@@ -35,6 +38,33 @@ export default async function AdminDashboard() {
         }
     })
     const activeMembers = recentAttendance.length
+
+    // Fetch attendance data for the last 6 months for the chart
+    const sixMonthsAgo = new Date()
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5)
+    sixMonthsAgo.setDate(1)
+    sixMonthsAgo.setHours(0, 0, 0, 0)
+
+    const attendanceData = await prisma.attendance.findMany({
+        where: {
+            date: { gte: sixMonthsAgo },
+            status: 'PRESENT'
+        },
+        select: {
+            date: true
+        }
+    })
+
+    const monthlyData = Array.from({ length: 6 }).map((_, i) => {
+        const d = new Date()
+        d.setMonth(d.getMonth() - (5 - i))
+        const monthName = d.toLocaleString('default', { month: 'short' })
+        const count = attendanceData.filter(a =>
+            a.date.getMonth() === d.getMonth() &&
+            a.date.getFullYear() === d.getFullYear()
+        ).length
+        return { name: monthName, total: count }
+    })
 
 
     return (
@@ -79,10 +109,10 @@ export default async function AdminDashboard() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                 <Card className="col-span-4">
                     <CardHeader>
-                        <CardTitle>Recent Activity</CardTitle>
+                        <CardTitle>Attendance Trends</CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground">Activity logs will be implemented here.</p>
+                    <CardContent className="pl-2">
+                        <Overview data={monthlyData} />
                     </CardContent>
                 </Card>
 
@@ -95,9 +125,14 @@ export default async function AdminDashboard() {
                             <div className="h-3 w-3 rounded-full bg-green-500" />
                             <span className="text-sm font-medium">Database Connected</span>
                         </div>
+                        <div className="mt-4 space-y-2">
+                            <p className="text-xs text-muted-foreground">All systems operational.</p>
+                            <p className="text-xs text-muted-foreground">Version: 1.0.0-patched</p>
+                        </div>
                     </CardContent>
                 </Card>
             </div>
         </div>
     )
 }
+

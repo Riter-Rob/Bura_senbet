@@ -47,3 +47,14 @@ export const AcademicStatus = {
     DROPPED: "DROPPED",
     ON_LEAVE: "ON_LEAVE"
 } as const;
+
+export const ETHIOPIAN_MONTHS = {
+    en: [
+        "Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yakatit",
+        "Magabit", "Miyazya", "Ginbot", "Sene", "Hamle", "Nehasse", "Pagume"
+    ],
+    am: [
+        "መስከረም", "ጥቅምት", "ህዳር", "ታህሳስ", "ጥር", "የካቲት",
+        "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"
+    ]
+};
