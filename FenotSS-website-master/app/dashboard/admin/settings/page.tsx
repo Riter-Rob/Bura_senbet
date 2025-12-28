@@ -4,19 +4,47 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 export default function SettingsPage() {
     const [loading, setLoading] = useState(false)
+    const [settings, setSettings] = useState({
+        orgName: "Fnote Selam Sunday School",
+        logoUrl: "/images/church-logo.png",
+        serviceDay: "Sunday",
+        serviceTime: "09:00"
+    })
 
-    const handleSave = (e: React.FormEvent) => {
+    useEffect(() => {
+        fetch("/api/settings")
+            .then(res => res.json())
+            .then(data => {
+                if (data && !data.error) {
+                    setSettings(prev => ({ ...prev, ...data }))
+                }
+            })
+    }, [])
+
+    const handleSave = async (e: React.FormEvent) => {
         e.preventDefault()
         setLoading(true)
-        // Mock save
-        setTimeout(() => {
+        try {
+            const res = await fetch("/api/settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(settings)
+            })
+            if (res.ok) {
+                alert("Settings saved successfully!")
+            } else {
+                alert("Failed to save settings")
+            }
+        } catch (error) {
+            console.error(error)
+            alert("Error saving settings")
+        } finally {
             setLoading(false)
-            alert("Settings saved successfully!")
-        }, 1000)
+        }
     }
 
     return (
@@ -37,22 +65,39 @@ export default function SettingsPage() {
                     <form onSubmit={handleSave} className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="orgName">Organization Name</Label>
-                            <Input id="orgName" defaultValue="Fnote Selam Sunday School" />
+                            <Input
+                                id="orgName"
+                                value={settings.orgName}
+                                onChange={e => setSettings({ ...settings, orgName: e.target.value })}
+                            />
                         </div>
 
                         <div className="space-y-2">
                             <Label htmlFor="logoUrl">Logo URL</Label>
-                            <Input id="logoUrl" defaultValue="/images/church-logo.png" />
+                            <Input
+                                id="logoUrl"
+                                value={settings.logoUrl}
+                                onChange={e => setSettings({ ...settings, logoUrl: e.target.value })}
+                            />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="serviceDay">Service Day</Label>
-                                <Input id="serviceDay" defaultValue="Sunday" />
+                                <Input
+                                    id="serviceDay"
+                                    value={settings.serviceDay}
+                                    onChange={e => setSettings({ ...settings, serviceDay: e.target.value })}
+                                />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="serviceTime">Start Time</Label>
-                                <Input id="serviceTime" type="time" defaultValue="09:00" />
+                                <Input
+                                    id="serviceTime"
+                                    type="time"
+                                    value={settings.serviceTime}
+                                    onChange={e => setSettings({ ...settings, serviceTime: e.target.value })}
+                                />
                             </div>
                         </div>
 
@@ -62,6 +107,20 @@ export default function SettingsPage() {
                             </Button>
                         </div>
                     </form>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Database Management</CardTitle>
+                    <CardDescription>
+                        Download a full backup of system data.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button variant="outline" onClick={() => window.open("/api/admin/backup", "_blank")}>
+                        Download Backup (JSON)
+                    </Button>
                 </CardContent>
             </Card>
         </div>

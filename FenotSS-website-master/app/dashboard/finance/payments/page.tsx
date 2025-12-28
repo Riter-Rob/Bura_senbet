@@ -31,9 +31,20 @@ export default function PaymentEntryPage() {
         fetch("/api/users")
             .then(res => res.json())
             .then((data: any[]) => {
-                setMembers(data.filter(u => u.role === 'MEMBER'))
+                if (Array.isArray(data)) {
+                    setMembers(data.filter(u => u.role === 'MEMBER'))
+                } else {
+                    console.error("Failed to fetch users:", data)
+                    setMembers([])
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching users:", err)
+                setMembers([])
             })
     }, [])
+
+    const [receiptFile, setReceiptFile] = useState<File | null>(null)
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -44,24 +55,28 @@ export default function PaymentEntryPage() {
             const member = members.find(m => m.id === selectedMember)
             if (!member || !member.profile?.id) throw new Error("Invalid member")
 
+            const formData = new FormData()
+            formData.append('memberId', member.profile.id)
+            formData.append('amount', amount)
+            formData.append('type', 'MONTHLY_CONTRIBUTION')
+            formData.append('status', 'PAID')
+            formData.append('description', description || `Monthly Contribution`)
+            formData.append('verified', 'true')
+
+            if (receiptRef) formData.append('receiptRef', receiptRef)
+            if (receiptFile) formData.append('receipt', receiptFile)
+
             const res = await fetch("/api/finance", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    memberId: member.profile.id,
-                    amount: parseFloat(amount),
-                    type: "MONTHLY_CONTRIBUTION",
-                    status: "PAID",
-                    description: description || `Monthly Contribution`,
-                    receiptRef: receiptRef,
-                    verified: true // Finance officer entry implies verification
-                })
+                body: formData
             })
 
             if (res.ok) {
                 alert("Payment recorded!")
                 setDescription("")
                 setReceiptRef("")
+                setReceiptFile(null)
+                // Clear file input manually if needed or reset form
             } else {
                 alert("Failed to record payment")
             }
@@ -75,6 +90,7 @@ export default function PaymentEntryPage() {
 
     // Simple filter for search
     const [searchTerm, setSearchTerm] = useState("")
+    const [showDropdown, setShowDropdown] = useState(false)
     const filteredMembers = members.filter(m =>
         (m.profile?.firstName + " " + m.profile?.lastName).toLowerCase().includes(searchTerm.toLowerCase()) ||
         m.email.includes(searchTerm)
@@ -99,26 +115,39 @@ export default function PaymentEntryPage() {
                                     placeholder="Search by name or email..."
                                     className="pl-8"
                                     value={searchTerm}
-                                    onChange={e => setSearchTerm(e.target.value)}
+                                    onChange={e => {
+                                        setSearchTerm(e.target.value)
+                                        setShowDropdown(true)
+                                    }}
+                                    onFocus={() => setShowDropdown(true)}
                                 />
+                                {showDropdown && searchTerm && filteredMembers.length > 0 && (
+                                    <div className="absolute z-10 w-full bg-white border rounded-md mt-1 shadow-lg max-h-60 overflow-y-auto">
+                                        {filteredMembers.map(m => (
+                                            <div
+                                                key={m.id}
+                                                className={`p-3 cursor-pointer hover:bg-slate-100 flex justify-between items-center ${selectedMember === m.id ? "bg-slate-50 font-medium" : ""}`}
+                                                onClick={() => {
+                                                    setSelectedMember(m.id)
+                                                    setSearchTerm(m.profile.firstName + " " + m.profile.lastName)
+                                                    setShowDropdown(false)
+                                                }}
+                                            >
+                                                <div className="flex flex-col">
+                                                    <span className="font-medium">{m.profile.firstName} {m.profile.lastName}</span>
+                                                    <span className="text-xs text-muted-foreground">{m.email}</span>
+                                                </div>
+                                                {selectedMember === m.id && <Check className="h-4 w-4 text-green-600" />}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                {showDropdown && searchTerm && filteredMembers.length === 0 && (
+                                    <div className="absolute z-10 w-full bg-white border rounded-md mt-1 shadow-lg p-4 text-center text-muted-foreground text-sm">
+                                        No members found.
+                                    </div>
+                                )}
                             </div>
-                            {searchTerm && (
-                                <div className="border rounded-md mt-2 max-h-40 overflow-y-auto bg-slate-50">
-                                    {filteredMembers.map(m => (
-                                        <div
-                                            key={m.id}
-                                            className={`p-2 cursor-pointer hover:bg-slate-200 flex justify-between items-center ${selectedMember === m.id ? "bg-slate-200 font-medium" : ""}`}
-                                            onClick={() => {
-                                                setSelectedMember(m.id)
-                                                setSearchTerm(m.profile.firstName + " " + m.profile.lastName)
-                                            }}
-                                        >
-                                            <span>{m.profile.firstName} {m.profile.lastName}</span>
-                                            {selectedMember === m.id && <Check className="h-4 w-4" />}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
@@ -131,14 +160,22 @@ export default function PaymentEntryPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Receipt Ref / No.</Label>
+                                <Label>Receipt Ref / No. (Optional)</Label>
                                 <Input
                                     placeholder="e.g. RCP-001"
                                     value={receiptRef}
                                     onChange={e => setReceiptRef(e.target.value)}
-                                    required
                                 />
                             </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label>Upload Receipt (Image/PDF)</Label>
+                            <Input
+                                type="file"
+                                accept="image/*,application/pdf"
+                                onChange={e => setReceiptFile(e.target.files ? e.target.files[0] : null)}
+                            />
                         </div>
 
                         <div className="space-y-2">

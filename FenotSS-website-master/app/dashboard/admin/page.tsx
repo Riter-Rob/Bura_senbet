@@ -2,6 +2,9 @@ import prisma from "@/lib/prisma"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, DollarSign, CalendarCheck } from "lucide-react"
 import { Overview } from "@/components/dashboard/overview"
+import { EthiopianDateDisplay } from "@/components/dashboard/ethiopian-date-display"
+import { AnnouncementManager } from "@/components/dashboard/admin/announcement-manager"
+import { ChangePasswordCard } from "@/components/dashboard/change-password-card"
 
 export const dynamic = 'force-dynamic'
 
@@ -69,7 +72,10 @@ export default async function AdminDashboard() {
 
     return (
         <div className="p-8 space-y-8">
-            <h2 className="text-3xl font-bold tracking-tight">Dashboard Overview</h2>
+            <div className="flex items-center justify-between">
+                <h2 className="text-3xl font-bold tracking-tight">Dashboard Overview</h2>
+                <EthiopianDateDisplay />
+            </div>
 
             <div className="grid gap-4 md:grid-cols-3">
                 <Card>
@@ -116,21 +122,29 @@ export default async function AdminDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="col-span-3">
-                    <CardHeader>
-                        <CardTitle>System Health</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex items-center gap-2">
-                            <div className="h-3 w-3 rounded-full bg-green-500" />
-                            <span className="text-sm font-medium">Database Connected</span>
-                        </div>
-                        <div className="mt-4 space-y-2">
-                            <p className="text-xs text-muted-foreground">All systems operational.</p>
-                            <p className="text-xs text-muted-foreground">Version: 1.0.0-patched</p>
-                        </div>
-                    </CardContent>
-                </Card>
+                <div className="col-span-3 space-y-6">
+                    <AnnouncementManager />
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>System Health</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="flex items-center gap-2">
+                                <div className="h-3 w-3 rounded-full bg-green-500" />
+                                <span className="text-sm font-medium">Database Connected</span>
+                            </div>
+                            <div className="mt-4 space-y-2">
+                                <p className="text-xs text-muted-foreground">All systems operational.</p>
+                                <p className="text-xs text-muted-foreground">Version: 1.0.0-patched</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+
+            <div className="max-w-md">
+                <ChangePasswordCard />
             </div>
         </div>
     )

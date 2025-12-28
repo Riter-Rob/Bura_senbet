@@ -1,7 +1,7 @@
 "use client"
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { LayoutDashboard, Calendar, CreditCard, UserCircle, LogOut, Book } from "lucide-react"
+import { LayoutDashboard, Calendar, CreditCard, UserCircle, LogOut, Book, Key } from "lucide-react"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -68,6 +68,14 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
                     </SidebarContent>
                     <SidebarFooter>
                         <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname === "/dashboard/change-password"}>
+                                    <Link href="/dashboard/change-password">
+                                        <Key className="h-4 w-4" />
+                                        <span>Change Password</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton onClick={() => signOut({ callbackUrl: "/login" })}>
                                     <LogOut />

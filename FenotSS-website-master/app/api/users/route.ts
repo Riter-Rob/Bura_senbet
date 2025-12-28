@@ -16,7 +16,7 @@ const userSchema = z.object({
 })
 
 export async function GET(req: NextRequest) {
-    const { error } = await requireAuth([Role.SUPER_ADMIN, Role.MEMBERS_AFFAIRS])
+    const { error } = await requireAuth([Role.SUPER_ADMIN, Role.MEMBERS_AFFAIRS, Role.FINANCE, Role.EDUCATION])
     if (error) return error
 
     try {
@@ -42,7 +42,26 @@ export async function POST(req: NextRequest) {
 
     try {
         const body = await req.json()
-        const validated = userSchema.parse(body)
+
+        // --- EMAIL STANDARDIZATION LOGIC ---
+        let email = body.email.toLowerCase().trim()
+
+        // 1. Remove existing @fenot.com if typed manually to clean up
+        email = email.replace(/@fenot\.com$/, '')
+
+        // 2. If student (MEMBER), append registration year if not already present
+        if (body.role === Role.MEMBER) {
+            const currentYear = new Date().getFullYear().toString()
+            if (!email.endsWith(currentYear)) {
+                email = `${email}${currentYear}`
+            }
+        }
+
+        // 3. Force @fenot.com domain
+        const finalEmail = `${email}@fenot.com`
+
+        const validated = userSchema.parse({ ...body, email: finalEmail })
+        // -----------------------------------
 
         const hashedPassword = await bcrypt.hash(validated.password, 10)
 
@@ -63,7 +82,18 @@ export async function POST(req: NextRequest) {
         })
 
         return NextResponse.json({ id: user.id, email: user.email, role: user.role })
-    } catch (err) {
-        return NextResponse.json({ error: "Failed to create user" }, { status: 500 })
+    } catch (err: any) {
+        console.error("User creation error:", err)
+
+        // Handle unique constraint (P2002) for email
+        if (err.code === 'P2002' && err.meta?.target?.includes('email')) {
+            return NextResponse.json({ error: "Thie Email Address is already taken. Please try a different username." }, { status: 409 })
+        }
+
+        if (err instanceof z.ZodError) {
+            return NextResponse.json({ error: "Invalid data", details: err.errors }, { status: 400 })
+        }
+
+        return NextResponse.json({ error: err.message || "Failed to create user" }, { status: 500 })
     }
 }

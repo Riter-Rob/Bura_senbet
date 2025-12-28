@@ -1,7 +1,7 @@
 "use client"
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { BarChart3, Users, Settings, LogOut, Shield } from "lucide-react"
+import { BarChart3, Users, Settings, LogOut, Shield, FileText, Key } from "lucide-react"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -24,6 +24,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             title: "System Settings",
             url: "/dashboard/admin/settings",
             icon: Settings,
+        },
+        {
+            title: "Audit Logs",
+            url: "/dashboard/admin/logs",
+            icon: FileText,
         },
     ]
 
@@ -58,6 +63,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </SidebarContent>
                     <SidebarFooter>
                         <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname === "/dashboard/change-password"}>
+                                    <Link href="/dashboard/change-password">
+                                        <Key className="h-4 w-4" />
+                                        <span>Change Password</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton onClick={() => signOut({ callbackUrl: "/login" })}>
                                     <LogOut />

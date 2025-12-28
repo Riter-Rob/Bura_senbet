@@ -29,10 +29,14 @@ export default function MembersDirectoryPage() {
         try {
             const res = await fetch("/api/users")
             const data = await res.json()
-            // Filter only MEMBERS if needed, though API returns users. 
-            // Ideally API should filter, but let's filter client side for now if API returns all
-            const memberOnly = data.filter((u: any) => u.role === "MEMBER")
-            setMembers(memberOnly)
+            if (Array.isArray(data)) {
+                // Filter only MEMBERS if needed
+                const memberOnly = data.filter((u: any) => u.role === "MEMBER")
+                setMembers(memberOnly)
+            } else {
+                console.error("Failed to fetch members:", data)
+                setMembers([])
+            }
         } catch (error) {
             console.error(error)
         } finally {
@@ -62,6 +66,50 @@ export default function MembersDirectoryPage() {
                 alert("Member created successfully")
             } else {
                 alert("Failed to create member")
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    // Edit Member Form
+    const [editMember, setEditMember] = useState<any>(null)
+    const [isEditOpen, setIsEditOpen] = useState(false)
+
+    const handleEditClick = (member: any) => {
+        setEditMember({
+            id: member.id,
+            firstName: member.profile?.firstName || "",
+            lastName: member.profile?.lastName || "",
+            email: member.email,
+            phone: member.profile?.phone || "",
+            department: member.profile?.department || "OTHER"
+        })
+        setIsEditOpen(true)
+    }
+
+    const handleUpdate = async () => {
+        try {
+            const res = await fetch(`/api/users/${editMember.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    firstName: editMember.firstName,
+                    lastName: editMember.lastName,
+                    phone: editMember.phone,
+                    department: editMember.department,
+                    password: editMember.password // Optional
+                })
+            })
+
+            if (res.ok) {
+                setIsEditOpen(false)
+                fetchMembers()
+                setEditMember(null)
+                alert("Member updated successfully")
+            } else {
+                const data = await res.json()
+                alert(data.error || "Failed to update member")
             }
         } catch (error) {
             console.error(error)
@@ -107,12 +155,18 @@ export default function MembersDirectoryPage() {
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label>Email</Label>
-                                <Input
-                                    type="email"
-                                    value={newMember.email}
-                                    onChange={e => setNewMember({ ...newMember, email: e.target.value })}
-                                />
+                                <Label>Username (Email Handle)</Label>
+                                <div className="flex items-center gap-2">
+                                    <Input
+                                        placeholder="abebe"
+                                        value={newMember.email}
+                                        onChange={e => setNewMember({ ...newMember, email: e.target.value })}
+                                    />
+                                    <span className="text-sm text-muted-foreground whitespace-nowrap">@fenot.com</span>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Registration year ({new Date().getFullYear()}) will be added automatically.
+                                </p>
                             </div>
                             <div className="space-y-2">
                                 <Label>Initial Password</Label>
@@ -156,6 +210,78 @@ export default function MembersDirectoryPage() {
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
+
+                {/* Edit Dialog */}
+                <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Edit Member</DialogTitle>
+                        </DialogHeader>
+                        {editMember && (
+                            <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label>First Name</Label>
+                                        <Input
+                                            value={editMember.firstName}
+                                            onChange={e => setEditMember({ ...editMember, firstName: e.target.value })}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Last Name</Label>
+                                        <Input
+                                            value={editMember.lastName}
+                                            onChange={e => setEditMember({ ...editMember, lastName: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Email</Label>
+                                    <Input disabled value={editMember.email} className="bg-slate-50" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>New Password (Optional)</Label>
+                                    <Input
+                                        type="password"
+                                        placeholder="Leave blank to keep"
+                                        value={editMember.password || ""}
+                                        onChange={e => setEditMember({ ...editMember, password: e.target.value })}
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label>Phone Number</Label>
+                                        <Input
+                                            value={editMember.phone}
+                                            onChange={e => setEditMember({ ...editMember, phone: e.target.value })}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Department</Label>
+                                        <Select
+                                            value={editMember.department}
+                                            onValueChange={val => setEditMember({ ...editMember, department: val })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="CHOIR">Choir</SelectItem>
+                                                <SelectItem value="SUNDAY_SCHOOL">Sunday School</SelectItem>
+                                                <SelectItem value="DEACONS">Deacons</SelectItem>
+                                                <SelectItem value="OTHER">Other</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsEditOpen(false)}>Cancel</Button>
+                            <Button onClick={handleUpdate}>Save Changes</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
 
             <div className="relative max-w-sm">
@@ -195,7 +321,7 @@ export default function MembersDirectoryPage() {
                                     <TableCell>{m.email}</TableCell>
                                     <TableCell>{m.profile?.department || "-"}</TableCell>
                                     <TableCell className="text-right">
-                                        <Button variant="ghost" size="sm">Edit</Button>
+                                        <Button variant="ghost" size="sm" onClick={() => handleEditClick(m)}>Edit</Button>
                                     </TableCell>
                                 </TableRow>
                             ))

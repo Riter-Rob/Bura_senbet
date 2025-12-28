@@ -18,6 +18,9 @@ model User {
   profile   MemberProfile?
   
   recordedFinancials FinancialRecord[] @relation("Recorder")
+  
+  announcements Announcement[]
+  auditLogs     AuditLog[]
 }
 
 model MemberProfile {
@@ -64,6 +67,7 @@ model FinancialRecord {
   description String?
   
   receiptRef  String?  // Reference number for manual payment receipt
+  receiptUrl  String?  // Path to uploaded receipt image/file
   verified    Boolean  @default(false)
 
   memberId    String
@@ -112,4 +116,37 @@ model StudyMaterial {
   description String?
   
   createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  isActive  Boolean  @default(true)
+  
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String?
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  targetId  String?
+  createdAt DateTime @default(now())
+}
+
+model SystemSetting {
+  key         String @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
 }

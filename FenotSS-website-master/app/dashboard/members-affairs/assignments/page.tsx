@@ -14,8 +14,17 @@ export default function AssignmentManagerPage() {
             .then(res => res.json())
             .then(data => {
                 // Filter for unassigned members
-                const unassigned = data.filter((u: any) => u.role === 'MEMBER' && u.profile?.department === 'OTHER')
-                setMembers(unassigned)
+                if (Array.isArray(data)) {
+                    const unassigned = data.filter((u: any) => u.role === 'MEMBER' && u.profile?.department === 'OTHER')
+                    setMembers(unassigned)
+                } else {
+                    console.error("Failed to fetch members:", data)
+                    setMembers([])
+                }
+            })
+            .catch(err => {
+                console.error(err)
+                setMembers([])
             })
     }, [])
 

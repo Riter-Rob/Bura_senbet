@@ -31,12 +31,23 @@ export default function AttendanceLoggingPage() {
         fetch("/api/users")
             .then(res => res.json())
             .then((data: any[]) => {
-                const filtered = data.filter(u => u.role === 'MEMBER')
-                setMembers(filtered)
-                // Initialize all as PRESENT
-                const initialStatus: Record<string, string> = {}
-                filtered.forEach(m => initialStatus[m.id] = "PRESENT")
-                setAttendance(initialStatus)
+                if (Array.isArray(data)) {
+                    const filtered = data.filter((u: any) => u.role === 'MEMBER')
+                    setMembers(filtered)
+                    // Initialize all as PRESENT
+                    const initialStatus: Record<string, string> = {}
+                    filtered.forEach((m: any) => initialStatus[m.id] = "PRESENT")
+                    setAttendance(initialStatus)
+                    setLoading(false)
+                } else {
+                    console.error("Failed to fetch members:", data)
+                    setMembers([])
+                    setLoading(false)
+                }
+            })
+            .catch(err => {
+                console.error(err)
+                setMembers([])
                 setLoading(false)
             })
     }, [])

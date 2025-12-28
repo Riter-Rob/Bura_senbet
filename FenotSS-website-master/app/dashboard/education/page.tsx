@@ -1,6 +1,8 @@
 import prisma from "@/lib/prisma"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { GraduationCap, Users, BookOpen } from "lucide-react"
+import { Users, BookOpen } from "lucide-react"
+import { EthiopianDateDisplay } from "@/components/dashboard/ethiopian-date-display"
+import { ChangePasswordCard } from "@/components/dashboard/change-password-card"
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +18,10 @@ export default async function EducationDashboard() {
 
     return (
         <div className="p-8 space-y-8">
-            <h2 className="text-3xl font-bold tracking-tight">Academic Overview</h2>
+            <div className="flex items-center justify-between">
+                <h2 className="text-3xl font-bold tracking-tight">Academic Overview</h2>
+                <EthiopianDateDisplay />
+            </div>
 
             <div className="grid gap-4 md:grid-cols-3">
                 <Card>
@@ -48,6 +53,10 @@ export default async function EducationDashboard() {
                     ))}
                     {studentsByLevel.length === 0 && <p className="text-muted-foreground">No enrollment data available.</p>}
                 </div>
+            </div>
+
+            <div className="max-w-md">
+                <ChangePasswordCard />
             </div>
         </div>
     )

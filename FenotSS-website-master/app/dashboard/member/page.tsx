@@ -5,6 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Calendar, CreditCard, Bell, GraduationCap, ChevronRight } from "lucide-react"
 import Link from "next/link"
 
+import { EthiopianDateDisplay } from "@/components/dashboard/ethiopian-date-display"
+import { ChangePasswordCard } from "@/components/dashboard/change-password-card"
+
 export const dynamic = 'force-dynamic'
 
 export default async function MemberDashboard() {
@@ -23,9 +26,12 @@ export default async function MemberDashboard() {
 
     return (
         <div className="p-8 space-y-8">
-            <div className="flex flex-col gap-1">
-                <h2 className="text-3xl font-bold tracking-tight">Welcome, {userProfile?.profile?.firstName} 👋</h2>
-                <p className="text-muted-foreground">Stay updated with your Sunday School progress.</p>
+            <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-1">
+                    <h2 className="text-3xl font-bold tracking-tight">Welcome, {userProfile?.profile?.firstName} </h2>
+                    <p className="text-muted-foreground">Stay updated with your Sunday School progress.</p>
+                </div>
+                <EthiopianDateDisplay />
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -95,6 +101,10 @@ export default async function MemberDashboard() {
                         </Link>
                     </CardContent>
                 </Card>
+            </div>
+
+            <div className="max-w-md">
+                <ChangePasswordCard />
             </div>
         </div>
     )

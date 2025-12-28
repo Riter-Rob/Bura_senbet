@@ -22,7 +22,17 @@ export default function DefaultersPage() {
         fetch("/api/finance/defaulters")
             .then(res => res.json())
             .then(data => {
-                setDefaulters(data)
+                if (Array.isArray(data)) {
+                    setDefaulters(data)
+                } else {
+                    console.error("Failed to fetch defaulters:", data)
+                    setDefaulters([])
+                }
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error("Error fetching defaulters:", err)
+                setDefaulters([])
                 setLoading(false)
             })
     }, [])

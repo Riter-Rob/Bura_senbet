@@ -1,7 +1,7 @@
 "use client"
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { LayoutDashboard, GraduationCap, BookOpen, Library, LogOut, UserPlus } from "lucide-react"
+import { LayoutDashboard, GraduationCap, BookOpen, Library, LogOut, UserPlus, Key } from "lucide-react"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -63,6 +63,14 @@ export default function EducationLayout({ children }: { children: React.ReactNod
                     </SidebarContent>
                     <SidebarFooter>
                         <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname === "/dashboard/change-password"}>
+                                    <Link href="/dashboard/change-password">
+                                        <Key className="h-4 w-4" />
+                                        <span>Change Password</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton onClick={() => signOut({ callbackUrl: "/login" })}>
                                     <LogOut />

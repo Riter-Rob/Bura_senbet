@@ -38,8 +38,10 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: "am_ET",
   },
-    generator: 'v0.app'
+  generator: 'v0.app'
 }
+
+import { AuthProvider } from "@/components/providers/auth-provider"
 
 export default function RootLayout({
   children,
@@ -49,9 +51,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${dmSans.variable} ${notoEthiopic.variable}`}>
       <body className="font-sans antialiased">
-        <LanguageProvider>
-          <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
-        </LanguageProvider>
+        <AuthProvider>
+          <LanguageProvider>
+            <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+          </LanguageProvider>
+        </AuthProvider>
         <Analytics />
       </body>
     </html>

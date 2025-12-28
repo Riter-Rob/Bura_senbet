@@ -11,21 +11,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export default function EnrollmentPage() {
     const [currentYear, setCurrentYear] = useState("1")
     const [targetYear, setTargetYear] = useState("2")
+    const [loading, setLoading] = useState(true)
     const [students, setStudents] = useState<any[]>([])
     const [selected, setSelected] = useState<Record<string, boolean>>({})
 
     const fetchStudents = () => {
+        setLoading(true)
         fetch(`/api/education?year=${currentYear}`)
             .then(res => res.json())
             .then(data => {
-                setStudents(data)
+                if (Array.isArray(data)) {
+                    setStudents(data)
+                } else {
+                    setStudents([])
+                    console.error("Failed to fetch students:", data.error)
+                }
                 setSelected({}) // Reset selection
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error(err)
+                setStudents([])
+                setLoading(false)
             })
     }
 
     useEffect(() => {
         fetchStudents()
-    }, [currentYear]) // Refetch when current year changes
+    }, [currentYear])
 
     const handlePromote = async () => {
         try {
@@ -47,7 +60,7 @@ export default function EnrollmentPage() {
 
             await Promise.all(promises)
             alert("Promotion successful!")
-            // Optional: navigate or refresh
+            fetchStudents() // Refresh list
         } catch (e) {
             alert("Error promoting students")
         }
@@ -58,7 +71,7 @@ export default function EnrollmentPage() {
     }
 
     const toggleAll = () => {
-        const allSelected = students.every(s => selected[s.id])
+        const allSelected = students.length > 0 && students.every(s => selected[s.id])
         const newSelected: Record<string, boolean> = {}
         students.forEach(s => newSelected[s.id] = !allSelected)
         setSelected(newSelected)
@@ -91,6 +104,7 @@ export default function EnrollmentPage() {
                     </Select>
                 </div>
                 <Button onClick={handlePromote}>Promote Selected</Button>
+                <Button variant="ghost" onClick={fetchStudents}>Refresh</Button>
             </div>
 
             <div className="border rounded-lg bg-white">
@@ -108,7 +122,9 @@ export default function EnrollmentPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {students.length === 0 ? (
+                        {loading ? (
+                            <TableRow><TableCell colSpan={3} className="text-center py-8">Loading students...</TableCell></TableRow>
+                        ) : students.length === 0 ? (
                             <TableRow><TableCell colSpan={3} className="text-center py-8">No students found in Year {currentYear}</TableCell></TableRow>
                         ) : (
                             students.map(s => (

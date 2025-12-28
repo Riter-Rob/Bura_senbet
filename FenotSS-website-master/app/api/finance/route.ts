@@ -51,28 +51,59 @@ export async function GET(req: NextRequest) {
     }
 }
 
+import { writeFile, mkdir } from "fs/promises"
+import path from "path"
+
 // RECORD TRANSACTION
 export async function POST(req: NextRequest) {
     const { error, session } = await requireAuth([Role.FINANCE])
     if (error) return error
 
     try {
-        const body = await req.json()
-        const validated = transactionSchema.parse(body)
+        const formData = await req.formData()
+
+        const memberId = formData.get('memberId') as string
+        const amount = parseFloat(formData.get('amount') as string)
+        const type = formData.get('type') as any
+        const description = formData.get('description') as string
+        const receiptRef = formData.get('receiptRef') as string
+        const file = formData.get('receipt') as File | null
+
+        if (!memberId || !amount || !type) {
+            return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+        }
+
+        let receiptUrl = null
+        if (file) {
+            const bytes = await file.arrayBuffer()
+            const buffer = Buffer.from(bytes)
+
+            // Ensure directory exists
+            const uploadDir = path.join(process.cwd(), "public", "uploads")
+            await mkdir(uploadDir, { recursive: true })
+
+            const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`
+            await writeFile(path.join(uploadDir, filename), buffer)
+            receiptUrl = `/uploads/${filename}`
+        }
 
         const record = await prisma.financialRecord.create({
             data: {
-                ...validated,
-                status: validated.status ?? "PENDING", // Default 
+                memberId,
+                amount,
+                type,
+                description,
+                receiptRef,
+                receiptUrl,
+                status: "PAID",
+                verified: true,
                 recordedById: session!.user.id
             }
         })
 
         return NextResponse.json(record)
     } catch (err) {
-        if (err instanceof z.ZodError) {
-            return NextResponse.json({ error: "Invalid data", details: err.errors }, { status: 400 })
-        }
+        console.error("Payment error:", err)
         return NextResponse.json({ error: "Failed to record transaction" }, { status: 500 })
     }
 }
